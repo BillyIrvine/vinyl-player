@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Vinyl Player | Spotify</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#181512;color:#f3dfbf}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:100%;max-width:420px;background:#28221d;border:1px solid #493b2d;border-radius:22px;padding:30px;text-align:center}.record{width:76px;height:76px;border-radius:50%;margin:0 auto 24px;background:repeating-radial-gradient(circle,#111 0 3px,#292929 4px 5px);display:grid;place-items:center}.record:after{content:'';width:23px;height:23px;border-radius:50%;background:#c5a373;border:8px solid #c5a373;box-shadow:inset 0 0 0 3px #181512}h1{font-size:26px;margin:0 0 14px}p{line-height:1.5;color:#d1c0a8}button{font:inherit;font-weight:700;width:100%;border:0;border-radius:10px;padding:15px;background:#1ed760;color:#102015;cursor:pointer}textarea{width:100%;height:95px;resize:vertical;border:1px solid #6e5a45;border-radius:8px;background:#181512;color:#f3dfbf;padding:10px;font:inherit;overflow-wrap:anywhere}small{display:block;margin-top:18px;color:#b5a18a;line-height:1.5}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="record" aria-hidden="true"></div>
+<h1 id="heading">Vinyl Player</h1>
+<p id="message">Your Spotify connection page is ready. Start the connection from your vinyl player's Spotify settings.</p>
+<section id="transfer" hidden>
+<button id="copy" type="button">Copy connection details</button>
+<p id="feedback" role="status" aria-live="polite"></p>
+<label for="details">Connection details</label>
+<textarea id="details" readonly spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<small>Return to the original vinyl player setup tab and paste these details there. Do not share them with anyone else.</small>
+</section>
+</main>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const code = params.get('code');
+const state = params.get('state');
+const error = params.get('error');
+const heading = document.getElementById('heading');
+const message = document.getElementById('message');
+const details = document.getElementById('details');
+// Keep the short-lived callback details only in this page's memory.
+// Remove query parameters from the visible URL after reading them.
+if (location.search || location.hash) {
+  try { history.replaceState(null, '', location.pathname); } catch (_) {}
+}
+if (error) {
+  heading.textContent = 'Connection cancelled';
+  message.textContent = 'Return to your vinyl player and start the Spotify connection again.';
+} else if (code && state) {
+  heading.textContent = 'Spotify authorised';
+  message.textContent = 'Copy the connection details to finish linking your vinyl player.';
+  details.value = JSON.stringify({code, state});
+  document.getElementById('transfer').hidden = false;
+  document.getElementById('copy').addEventListener('click', async () => {
+    const feedback = document.getElementById('feedback');
+    try {
+      await navigator.clipboard.writeText(details.value);
+      feedback.textContent = 'Copied. Return to the vinyl player setup tab.';
+    } catch (_) {
+      details.focus();
+      details.select();
+      feedback.textContent = 'Select and copy the connection details manually.';
+    }
+  });
+} else if (code || state) {
+  heading.textContent = 'Incomplete connection';
+  message.textContent = 'Return to your vinyl player and start the Spotify connection again.';
+}
+</script>
+</body>
+</html>
